@@ -7,7 +7,7 @@ st.set_page_config(
     layout="wide",
 )
 
-# 強制亮色白底（避免裝置夜間模式轉為黑底）與保留頂部橫幅、摘要框樣式
+# 強制亮色白底、隱藏標題錨點，並強制手機版維持多欄並排
 st.markdown(
     """
     <style>
@@ -64,6 +64,29 @@ st.markdown(
         [data-testid="stHeaderActionElements"] {
             display: none !important;
         }
+        /* 手機版強制維持兩欄與三欄橫向並排，不自動堆疊成單欄 */
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 0.5rem !important;
+        }
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+        [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+            min-width: 0 !important;
+            flex: 1 1 0% !important;
+            width: auto !important;
+        }
+        @media (max-width: 640px) {
+            [data-testid="stMetricValue"] {
+                font-size: 1.35rem !important;
+            }
+            [data-testid="stMetricLabel"] p {
+                font-size: 0.8rem !important;
+            }
+            .hero-title {
+                font-size: 1.4rem !important;
+            }
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -81,7 +104,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 1. 基本資料與活動量設定
+# 1. 基本資料與活動量設定（手機版與電腦版皆維持兩個一組並排）
 st.subheader("1. 基本資料與活動量設定")
 
 row1_col1, row1_col2 = st.columns(2, gap="small")
@@ -212,7 +235,7 @@ if not has_input_error:
 
 report = st.session_state.get("last_report")
 if report:
-    # 1. 核心指標
+    # 1. 核心指標（手機版與電腦版皆橫向三欄並排）
     m1, m2, m3 = st.columns(3, gap="small")
     m1.metric("BMI 指數", f"{report['bmi']:.1f}", report["bmi_status"])
     m2.metric("基礎代謝率 BMR", f"{report['bmr']:.0f} kcal")
@@ -226,7 +249,7 @@ if report:
     for w in report["warnings_list"]:
         st.warning(f"**提醒**：{w}")
 
-    # 4. 長條圖（放在體位建議後、摘要前，x 軸無括號與數字，無懸停方框）
+    # 4. 長條圖
     st.markdown("**各活動強度每日消耗熱量（TDEE）比較**")
     bar_chart = (
         alt.Chart(report["chart_df"])
